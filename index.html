@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculadora Kawaii ✨</title>
+  <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preconnect" href="https://gstatic.com" crossorigin>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <div class="main-container">
+    <!-- SECCIÓN IZQUIERDA: CALCULADORA -->
+    <div class="calculator-card">
+      <div class="top-bar">
+        <span class="app-title">Calculadora Kawaii ✨</span>
+        <div class="top-actions">
+          <button id="btn-history" class="icon-btn" title="Historial">🕒</button>
+          <button id="btn-theme" class="icon-btn" title="Modo Oscuro/Claro">🌙</button>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="calc">Estándar</button>
+        <button class="tab-btn" data-tab="units">Medidas</button>
+        <button class="tab-btn" data-tab="currency">Monedas</button>
+      </div>
+
+      <div class="mascot-container" id="mascot" title="¡Haz clic para cambiar de mascota!">
+        <div class="mascot-face" id="mascot-emoji">🐱</div>
+        <span class="mascot-hint">Tócame para cambiar</span>
+      </div>
+
+      <div id="history-panel" class="history-panel hidden">
+        <div class="history-header">
+          <span>Historial reciente</span>
+          <button id="clear-history">Borrar</button>
+        </div>
+        <ul id="history-list">
+          <li class="empty-msg">Sin cálculos aún ✨</li>
+        </ul>
+      </div>
+
+      <!-- PESTAÑA 1: CALCULADORA ESTÁNDAR -->
+      <div id="tab-calc" class="tab-content active">
+        <div class="display-screen">
+          <div id="prev-operation" class="prev-op"></div>
+          <div id="display" class="current-op">0</div>
+        </div>
+
+        <div class="keypad">
+          <button class="btn btn-peach" onclick="clearAll()">C</button>
+          <button class="btn btn-peach" onclick="toggleSign()">±</button>
+          <button class="btn btn-peach" onclick="percentage()">%</button>
+          <button class="btn btn-pink" onclick="appendOperator('/')">÷</button>
+
+          <button class="btn btn-white" onclick="appendNumber('7')">7</button>
+          <button class="btn btn-white" onclick="appendNumber('8')">8</button>
+          <button class="btn btn-white" onclick="appendNumber('9')">9</button>
+          <button class="btn btn-pink" onclick="appendOperator('*')">×</button>
+
+          <button class="btn btn-white" onclick="appendNumber('4')">4</button>
+          <button class="btn btn-white" onclick="appendNumber('5')">5</button>
+          <button class="btn btn-white" onclick="appendNumber('6')">6</button>
+          <button class="btn btn-pink" onclick="appendOperator('-')">−</button>
+
+          <button class="btn btn-white" onclick="appendNumber('1')">1</button>
+          <button class="btn btn-white" onclick="appendNumber('2')">2</button>
+          <button class="btn btn-white" onclick="appendNumber('3')">3</button>
+          <button class="btn btn-pink" onclick="appendOperator('+')">+</button>
+
+          <button class="btn btn-white" onclick="backspace()">⌫</button>
+          <button class="btn btn-white" onclick="appendNumber('0')">0</button>
+          <button class="btn btn-white" onclick="appendNumber('.')">.</button>
+          <button class="btn btn-hotpink" onclick="calculate()">=</button>
+        </div>
+      </div>
+
+      <!-- PESTAÑA 2: MEDIDAS INTERNACIONALES Y EE. UU. -->
+      <div id="tab-units" class="tab-content">
+        <div class="converter-box">
+          <label>Categoría de medida:</label>
+          <select id="unit-category" onchange="updateUnitOptions()">
+            <option value="length">Longitud (cm / pulgadas / pies)</option>
+            <option value="weight">Peso (kg / libras / onzas)</option>
+            <option value="volume">Volumen (litros / galones EE. UU.)</option>
+            <option value="temp">Temperatura (°C / °F)</option>
+          </select>
+
+          <div class="input-group">
+            <input type="number" id="unit-input" value="1" oninput="convertUnits()">
+            <select id="unit-from" onchange="convertUnits()"></select>
+          </div>
+
+          <div class="swap-icon">⬇️ Equivale a ⬇️</div>
+
+          <div class="input-group">
+            <input type="text" id="unit-output" readonly>
+            <select id="unit-to" onchange="convertUnits()"></select>
+          </div>
+        </div>
+      </div>
+
+      <!-- PESTAÑA 3: CAMBIO DE MONEDA -->
+      <div id="tab-currency" class="tab-content">
+        <div class="converter-box">
+          <label>Monto a convertir:</label>
+          <div class="input-group">
+            <input type="number" id="curr-input" value="10" oninput="convertCurrency()">
+            <select id="curr-from" onchange="convertCurrency()">
+              <option value="USD">🇺🇸 USD (Dólar EE.UU.)</option>
+              <option value="EUR">🇪🇺 EUR (Euro)</option>
+              <option value="COP">🇨🇴 COP (Peso Colombiano)</option>
+              <option value="MXN">🇲🇽 MXN (Peso Mexicano)</option>
+              <option value="ARS">🇦🇷 ARS (Peso Argentino)</option>
+              <option value="CLP">🇨🇱 CLP (Peso Chileno)</option>
+              <option value="PEN">🇵🇪 PEN (Sol Peruano)</option>
+              <option value="JPY">🇯🇵 JPY (Yen Japonés)</option>
+            </select>
+          </div>
+
+          <div class="swap-icon">💱 Cambio estimado 💱</div>
+
+          <div class="input-group">
+            <input type="text" id="curr-output" readonly>
+            <select id="curr-to" onchange="convertCurrency()">
+              <option value="COP">🇨🇴 COP (Peso Colombiano)</option>
+              <option value="USD">🇺🇸 USD (Dólar EE.UU.)</option>
+              <option value="EUR">🇪🇺 EUR (Euro)</option>
+              <option value="MXN">🇲🇽 MXN (Peso Mexicano)</option>
+              <option value="ARS">🇦🇷 ARS (Peso Argentino)</option>
+              <option value="CLP">🇨🇱 CLP (Peso Chileno)</option>
+              <option value="PEN">🇵🇪 PEN (Sol Peruano)</option>
+              <option value="JPY">🇯🇵 JPY (Yen Japonés)</option>
+            </select>
+          </div>
+          <p id="rate-info" class="rate-note">Cargando tasas actuales...</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECCIÓN DERECHA: PIZARRA INTERACTIVA -->
+    <div class="whiteboard-card">
+      <div class="board-header">
+        <span class="board-title">🎨 Pizarra de Apuntes</span>
+        <div class="board-tools">
+          <button class="color-dot active" style="background: #5a4a42;" onclick="setPenColor('#5a4a42', this)" title="Café"></button>
+          <button class="color-dot" style="background: #ff6b9d;" onclick="setPenColor('#ff6b9d', this)" title="Rosa"></button>
+          <button class="color-dot" style="background: #6bc5ff;" onclick="setPenColor('#6bc5ff', this)" title="Celeste"></button>
+          <button class="color-dot" style="background: #8ce09b;" onclick="setPenColor('#8ce09b', this)" title="Menta"></button>
+          <button class="tool-btn" onclick="setEraser()" title="Borrador">🧽</button>
+          <button class="tool-btn" onclick="clearCanvas()" title="Limpiar pizarra">🗑️</button>
+          <button class="tool-btn" onclick="downloadCanvas()" title="Guardar dibujo">💾</button>
+        </div>
+      </div>
+      <div class="canvas-wrapper">
+        <canvas id="whiteboard"></canvas>
+      </div>
+      <p class="board-tip">✨ Usa tu mouse o dedo para hacer cuentas rápidas o anotar resultados.</p>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
