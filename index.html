@@ -1,15 +1,24 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f7f1ed">
-  <meta name="description" content="A calculator with unit and currency conversion, and a digital scratchpad.">
-  <title>Calculator & Scratchpad</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<meta name="theme-color" content="#f7f1ed">
+
+<meta name="description" content="A calculator with unit and currency conversion, and a digital scratchpad.">
+
+<title>Calculator & Scratchpad</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="styles.css">
+
   <script src="script.js" defer></script>
 </head>
 <body>
@@ -33,7 +42,9 @@
 
         <nav class="tabs" aria-label="Calculator tools" role="tablist">
           <button class="tab-btn active" id="tab-button-calc" role="tab" aria-selected="true" aria-controls="tab-calc" data-tab="calc" type="button">Standard</button>
+
           <button class="tab-btn" id="tab-button-units" role="tab" aria-selected="false" aria-controls="tab-units" data-tab="units" type="button">Unit converter</button>
+
           <button class="tab-btn" id="tab-button-currency" role="tab" aria-selected="false" aria-controls="tab-currency" data-tab="currency" type="button">Currency</button>
         </nav>
 
@@ -49,24 +60,43 @@
           </div>
           <div class="keypad" aria-label="Calculator keypad">
             <button class="calc-key key-soft" data-action="clear" type="button">AC</button>
+
             <button class="calc-key key-soft" data-action="sign" type="button">+/−</button>
+
             <button class="calc-key key-soft" data-action="percent" type="button">%</button>
+
             <button class="calc-key key-operator" data-operator="/" aria-label="Divide" type="button">÷</button>
+
             <button class="calc-key" data-number="7" type="button">7</button>
+
             <button class="calc-key" data-number="8" type="button">8</button>
+
             <button class="calc-key" data-number="9" type="button">9</button>
+
             <button class="calc-key key-operator" data-operator="*" aria-label="Multiply" type="button">×</button>
+
             <button class="calc-key" data-number="4" type="button">4</button>
+
             <button class="calc-key" data-number="5" type="button">5</button>
+
             <button class="calc-key" data-number="6" type="button">6</button>
+
             <button class="calc-key key-operator" data-operator="-" aria-label="Subtract" type="button">−</button>
+
             <button class="calc-key" data-number="1" type="button">1</button>
+
             <button class="calc-key" data-number="2" type="button">2</button>
+
             <button class="calc-key" data-number="3" type="button">3</button>
+
             <button class="calc-key key-operator" data-operator="+" aria-label="Add" type="button">+</button>
+
             <button class="calc-key key-utility" data-action="delete" type="button">⌫</button>
+
             <button class="calc-key" data-number="0" type="button">0</button>
+
             <button class="calc-key" data-number="." type="button">.</button>
+
             <button class="calc-key key-equals" data-action="equals" aria-label="Calculate result" type="button">=</button>
           </div>
         </section>
@@ -144,5 +174,4 @@
     </main>
   </div>
 </html>
-
 
