@@ -14,12 +14,6 @@
 </head>
 <body>
   <div class="app-shell">
-    <header class="page-heading">
-      </a>
-      <div class="heading-copy">
-      </div>
-    </header>
-
     <main class="workspace">
       <section class="calculator-card panel" aria-label="Calculator">
         <div class="panel-topline">
@@ -45,11 +39,11 @@
 
         <aside id="history-panel" class="history-panel" hidden aria-label="Calculation history">
           <div class="history-header"><div><span class="history-title">Recent calculations</span><span class="history-caption">Your latest results</span></div><button id="clear-history" class="text-action" type="button">Clear all</button></div>
+          <ul id="history-list"></ul>
         </aside>
 
         <section id="tab-calc" class="tab-content active" role="tabpanel" aria-labelledby="tab-button-calc">
           <div class="display-screen" aria-live="polite" aria-atomic="true">
-            <div class="display-label"><span>YOUR CALCULATION</span>
             <div id="prev-operation" class="prev-op"></div>
             <div id="display" class="current-op">0</div>
           </div>
@@ -75,7 +69,6 @@
             <button class="calc-key" data-number="." type="button">.</button>
             <button class="calc-key key-equals" data-action="equals" aria-label="Calculate result" type="button">=</button>
           </div>
-          <p class="keyboard-hint"><kbd>Enter</kbd> calculate <span>·</span> <kbd>Esc</kbd> clear <span>·</span> <kbd>⌫</kbd> delete</p>
         </section>
 
         <section id="tab-units" class="tab-content" role="tabpanel" aria-labelledby="tab-button-units" hidden>
@@ -120,16 +113,15 @@
               </div>
             </div>
             <div class="currency-result"><span class="field-label">CONVERTED AMOUNT</span><output id="curr-output" class="currency-output" aria-live="polite">—</output></div>
+            <p id="rate-info" class="rate-note" aria-live="polite"></p>
             <button id="refresh-rates" class="refresh-button" type="button">↻ &nbsp; Refresh rates</button>
           </div>
         </section>
-        <footer class="calculator-footer"><span>✳ &nbsp; </span></footer>
       </section>
 
       <section class="whiteboard-card panel" aria-label="Digital scratchpad">
         <div class="board-heading">
-          <div><h2>Scratchpad <span class="heading-spark">✳</span></h2><p class="board-subtitle"></p></div>
-          <span class="paper-label"> &nbsp; NOTES</span>
+          <div><h2>Scratchpad <span class="heading-spark"></span></h2><p class="board-subtitle"></p></div>
         </div>
         <div class="board-toolbar">
           <div class="tool-group" aria-label="Pen colors">
@@ -140,16 +132,19 @@
           </div>
           <span class="toolbar-divider"></span>
           <button id="eraser-tool" class="tool-button" type="button" aria-pressed="false">⌁ <span>Eraser</span></button>
-          <button id="undo-drawing" class="tool-button" type="button" disabled>↶ <span>Undo</span></button>
           <button id="clear-canvas" class="tool-button" type="button">⌫ <span>Clear</span></button>
           <button id="save-canvas" class="save-button" type="button">↓ <span>Save</span></button>
         </div>
         <div class="canvas-frame">
           <div class="canvas-paper">
-            <canvas id="whiteboard" aria-label="Drawing area. Use a mouse, stylus or touch to draw."></canvas>
-            <div id="canvas-empty" class="canvas-empty" aria-hidden="true"><span class="empty-star">✳</span></div>
+            <canvas id="whiteboard" aria-label="Drawing area."></canvas>
           </div>
+        </div>
       </section>
     </main>
-</html>
+  </div>
 
+  <!-- Small message used by toast() in script.js -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
