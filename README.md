@@ -21,9 +21,14 @@ A browser-based interactive tool for performing mathematical operations, convers
 2. Choose between calculating directly, using the interactive whiteboard, or opening the measurement or currency converters.
 3. Toggle between light and dark mode from the interface settings.
 
+### AI
+
+AI helped me find where the errors were and explained what I could do to fix them.
+
 ### Contributing
 
 Suggestions, bug reports, and improvements are welcome via *issues* or *pull requests*.
+
 
 ---
 
@@ -45,6 +50,10 @@ Una herramienta web interactiva para realizar operaciones matemáticas, conversi
 1. Abre la aplicación en tu navegador web.
 2. Elige entre calcular directamente, usar la pizarra interactiva o abrir los conversores de medidas o divisas.
 3. Cambia entre modo claro y oscuro desde los ajustes de la interfaz.
+
+### IA
+
+La IA me ayudo a encontrar donde estaban los errores y a explicarme que podia hacer para solucionarlos
 
 ### Contribuir
 
