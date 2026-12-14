@@ -12,7 +12,7 @@
 
 
 
-  // Pequeña animación suave (se desactiva si el usuario pidió menos movimiento).
+  // animación suave 
 
   function animate(el, frames, duration = 200) {
     if (reduceMotion.matches || !el.animate) return;
@@ -21,7 +21,7 @@
 
 
 
-  // Mensaje flotante temporal 
+  // Mensaje flotante temporal (usa el <div id="toast">).
 
   let toastTimer;
   function toast(message) {
@@ -33,7 +33,7 @@
     toastTimer = setTimeout(() => el.classList.remove("show"), 2300);
   }
 
-  // Guardar en localStorage sin romper la app si el navegador lo bloquea.
+  // Guardar en localStorage
   const store = {
     get(key, fallback) {
       try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; }
@@ -41,6 +41,7 @@
     set(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* ignorar */ } },
     remove(key)     { try { localStorage.removeItem(key); } catch { /* ignorar */ } }
   };
+
 
 
   /* ---------- 2. TEMA CLARO / OSCURO ---------- */
@@ -146,6 +147,8 @@
     if (expression === "-") expression = "0";
     renderCalc(false);
   }
+
+
   // +/− cambia el signo del último número.
   function toggleSign() {
     if (hasError) return clearCalc();
@@ -157,6 +160,8 @@
     justCalculated = false;
     renderCalc();
   }
+
+
   // % divide el último número entre 100.
   function percentage() {
     if (hasError) return clearCalc();
@@ -169,7 +174,7 @@
 
 
 
-  //  respeta jerarquía de operaciones y paréntesis.
+  // respeta jerarquía de operaciones y paréntesis.
 
   function tokenize(input) {
     const tokens = input.match(/(?:\d+\.?\d*|\.\d+)|[+\-*/()]|./g) || [];
@@ -179,10 +184,7 @@
   function evaluate(input) {
     const tokens = tokenize(input);
     let pos = 0;
-
-
     // Número, signo unario o paréntesis.
-
     function primary() {
       const token = tokens[pos++];
       if (token === "+" || token === "-") { const v = primary(); return token === "-" ? -v : v; }
@@ -226,7 +228,7 @@
 
 
 
-  // Historial (últimos 12 cálculos)
+  // Historial últimos 12 cálculos
 
   const HISTORY_KEY = "pastel-history";
   let history = store.get(HISTORY_KEY, []);
@@ -278,8 +280,7 @@
 
 
 
-  // Un solo listener para todo el teclado en pantalla.
-
+  // Un solo listener para todo el teclado en pantalla 
   $(".keypad").addEventListener("click", event => {
     const button = event.target.closest("button");
     if (!button) return;
@@ -295,7 +296,7 @@
 
 
 
-  // Teclado físico solo cuando la pestaña Standard está
+  // Teclado físico 
   document.addEventListener("keydown", event => {
     if (event.target.matches("input, select, textarea") || !$("#tab-calc").classList.contains("active")) return;
     // Si hay un botón enfocado, Enter ya lo activa el navegador: evitamos calcular dos veces.
@@ -307,10 +308,7 @@
     else if (event.key === "Escape") clearCalc();
   });
 
-
-
   // Panel de historial.
-
   $("#btn-history").addEventListener("click", () => {
     const panel = $("#history-panel");
     panel.hidden = !panel.hidden;
@@ -325,7 +323,7 @@
 
 
   /* ---------- 5. CONVERSOR DE UNIDADES ---------- */
-  // Cada unidad guarda su valor en la unidad base (m, g, ml). La temperatura se calcula aparte.
+  // Cada unidad guarda su valor en la unidad base (m, g, ml). La temperatura se calcula aparte
 
   const unitSets = {
     length: { units: { cm: 0.01, m: 1, km: 1000, in: 0.0254, ft: 0.3048, yd: 0.9144, mi: 1609.344 },
@@ -404,7 +402,7 @@
 
 
 
-  // última visita si tienen menos de 24 h
+  // Tasas guardadas de la última visita  menos de 24 h
 
   let rates = null, rateDate = null, rateSource = "live";
   const cached = store.get(RATES_KEY, null);
@@ -457,4 +455,147 @@
   });
   refreshButton.addEventListener("click", () => loadRates(true));
   loadRates();
+
+
+
+  /* ---------- 7. PIZARRA (CANVAS) ---------- */
+
+  const canvas = $("#whiteboard"), ctx = canvas.getContext("2d");
+  const paper = $(".canvas-paper");
+  const emptyState = $("#canvas-empty");   // puede no existir (opcional)
+  const undoButton = $("#undo-drawing");   // puede no existir (opcional)
+  const PEN_WIDTH = 2.7, ERASER_WIDTH = 19, PAPER_COLOR = "#fffefa";
+  let penColor = "#55463f", erasing = false, drawing = false, currentStroke = null;
+  let strokes = []; // cada trazo: { color, erase, points: [{x, y}] }
+
+
+
+  // Ajusta el canvas al tamaño real 
+
+  function resizeCanvas() {
+    const rect = paper.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const ratio = Math.max(1, window.devicePixelRatio || 1);
+    canvas.width = Math.round(rect.width * ratio);
+    canvas.height = Math.round(rect.height * ratio);
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    redrawCanvas(); // los trazos se guardan como datos, así que se redibujan sin perder calidad
+  }
+  let resizeFrame;
+  function resizeCanvasSoon() { cancelAnimationFrame(resizeFrame); resizeFrame = requestAnimationFrame(resizeCanvas); }
+
+
+
+  // Dibuja un trazo en cualquier contexto (pantalla o exportación).
+  // El borrador usa "destination-out": borra de verdad y funciona en modo oscuro.
+
+  function drawStroke(context, stroke) {
+    if (!stroke?.points.length) return;
+    context.save();
+    context.lineCap = "round"; context.lineJoin = "round";
+    context.globalCompositeOperation = stroke.erase ? "destination-out" : "source-over";
+    context.strokeStyle = stroke.color;
+    context.lineWidth = stroke.erase ? ERASER_WIDTH : PEN_WIDTH;
+    context.beginPath();
+    const [first, ...rest] = stroke.points;
+    context.moveTo(first.x, first.y);
+    if (!rest.length) context.lineTo(first.x + .01, first.y + .01); // un toque = un punto
+    else rest.forEach(point => context.lineTo(point.x, point.y));
+    context.stroke();
+    context.restore();
+  }
+  function redrawCanvas() {
+    const rect = paper.getBoundingClientRect();
+    ctx.clearRect(0, 0, rect.width, rect.height);
+    strokes.forEach(stroke => drawStroke(ctx, stroke));
+    drawStroke(ctx, currentStroke);
+    if (emptyState) emptyState.classList.toggle("is-hidden", strokes.length > 0 || Boolean(currentStroke));
+    if (undoButton) undoButton.disabled = strokes.length === 0;
+  }
+  function pointFromEvent(event) {
+    const rect = canvas.getBoundingClientRect();
+    return { x: event.clientX - rect.left, y: event.clientY - rect.top };
+  }
+
+
+
+  // Dibujo con puntero 
+  canvas.addEventListener("pointerdown", event => {
+    if (event.button !== 0 && event.pointerType === "mouse") return;
+    drawing = true;
+    canvas.setPointerCapture(event.pointerId);
+    currentStroke = { color: penColor, erase: erasing, points: [pointFromEvent(event)] };
+    redrawCanvas();
+  });
+  canvas.addEventListener("pointermove", event => {
+    if (!drawing || !currentStroke) return;
+    currentStroke.points.push(pointFromEvent(event));
+    redrawCanvas();
+  });
+  function finishStroke() {
+    if (!drawing) return;
+    drawing = false;
+    if (currentStroke) strokes.push(currentStroke);
+    currentStroke = null;
+    redrawCanvas();
+  }
+  ["pointerup", "pointercancel", "lostpointercapture"].forEach(name => canvas.addEventListener(name, finishStroke));
+
+
+
+  //  colores, borrador, deshacer, limpiar, guardar.
+
+  function setEraser(on) {
+    erasing = on;
+    $("#eraser-tool").setAttribute("aria-pressed", String(on));
+    canvas.classList.toggle("eraser-active", on);
+  }
+  $$(".color-dot").forEach(button => button.addEventListener("click", () => {
+    penColor = button.dataset.color;
+    setEraser(false);
+    $$(".color-dot").forEach(dot => {
+      dot.classList.toggle("active", dot === button);
+      dot.setAttribute("aria-pressed", String(dot === button));
+    });
+  }));
+  $("#eraser-tool").addEventListener("click", () => {
+    setEraser(!erasing);
+    $$(".color-dot").forEach(dot => { dot.classList.remove("active"); dot.setAttribute("aria-pressed", "false"); });
+  });
+  if (undoButton) undoButton.addEventListener("click", () => { strokes.pop(); redrawCanvas(); });
+  $("#clear-canvas").addEventListener("click", () => {
+    if (!strokes.length) return;
+    strokes = []; redrawCanvas(); toast("Scratchpad cleared.");
+  });
+
+
+  // Guardar como PNG: primero los trazos en una capa, luego sobre el fondo de papel.
+
+  $("#save-canvas").addEventListener("click", () => {
+    const rect = paper.getBoundingClientRect();
+    const scale = 2;
+    const width = Math.round(rect.width * scale), height = Math.round(rect.height * scale);
+    const layer = document.createElement("canvas");
+    layer.width = width; layer.height = height;
+    const layerCtx = layer.getContext("2d");
+    layerCtx.scale(scale, scale);
+    strokes.forEach(stroke => drawStroke(layerCtx, stroke));
+
+    const output = document.createElement("canvas");
+    output.width = width; output.height = height;
+    const outputCtx = output.getContext("2d");
+    outputCtx.fillStyle = PAPER_COLOR;
+    outputCtx.fillRect(0, 0, width, height);
+    outputCtx.drawImage(layer, 0, 0);
+
+    const link = document.createElement("a");
+    link.download = "pastel-scratchpad.png";
+    link.href = output.toDataURL("image/png");
+    link.click();
+    toast("Your scratchpad was saved as a PNG.");
+  });
+
+  if ("ResizeObserver" in window) new ResizeObserver(resizeCanvasSoon).observe(paper);
+  else window.addEventListener("resize", resizeCanvasSoon);
+  resizeCanvasSoon();
 })();
