@@ -1,12 +1,6 @@
-/* ==========================================================
-   INDEX
-   1 Variables · 2 Base · 3 Layout · 4 Calculator · 5 History
-   6 Converters · 7 Scratchpad · 8 Dark mode · 9 Responsive
-   10 Smooth animations
-   ========================================================== */
-
 /* 1. VARIABLES: colors, radius and fonts used everywhere */
-/* Pastel — visual system */
+
+
 :root {
   color-scheme: light;
   --page: #f6f1ed;
@@ -28,7 +22,10 @@
   --mono: "DM Mono", monospace;
 }
 
-/* 2. BASE: resets and keyboard focus ring */
+
+
+/* resets and keyboard focus ring */
+
 * { box-sizing: border-box; }
 html { min-width: 320px; scroll-behavior: smooth; }
 body { margin: 0; min-height: 100vh; background: var(--page); color: var(--ink); font-family: var(--font); -webkit-font-smoothing: antialiased; }
@@ -36,7 +33,10 @@ button, input, select { font: inherit; }
 button { color: inherit; }
 button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid rgba(189,102,129,.35); outline-offset: 3px; }
 
-/* 3. LAYOUT: page shell and the two panels */
+
+
+/* page shell and the two panels */
+
 .app-shell { width: min(1160px, calc(100% - 56px)); margin: 0 auto; padding: 38px 0 24px; }
 .page-heading { position: relative; display: flex; align-items: flex-start; justify-content: space-between; min-height: 178px; padding: 4px 2px 30px; }
 
@@ -66,7 +66,8 @@ h1 em { color: var(--pink-deep); font-style: normal; }
 
 
 
-/* Card header: title, History button, theme button, tabs */
+/*  title, History button, theme button, tabs */
+
 .panel-topline { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .panel-topline h2, .board-heading h2 { margin: 0; font: 700 21px var(--display-font); letter-spacing: -.8px; }
 
@@ -96,7 +97,8 @@ h1 em { color: var(--pink-deep); font-style: normal; }
 
 
 
-/* 4. CALCULATOR: display and keypad */
+/* display and keypad */
+
 .display-screen { display: flex; flex-direction: column; justify-content: flex-end; min-height: 116px; margin-bottom: 13px; padding: 15px 17px 13px; overflow: hidden; border: 1px solid #f0e5e2; border-radius: 15px; background: linear-gradient(145deg, #fbf2ef, #fbf6f2 72%); text-align: right; }
 .display-label { display: flex; justify-content: space-between; color: #ad9991; font: 8px var(--mono); letter-spacing: 1px; }
 
@@ -127,7 +129,7 @@ kbd { padding: 2px 4px; border: 1px solid var(--line); border-radius: 4px; backg
 
 
 
-/* 5. HISTORY: floating list of recent calculations */
+/* HISTORY */
 
 .history-panel { position: absolute; z-index: 5; top: 83px; right: 25px; width: min(300px, calc(100% - 50px)); max-height: 300px; overflow: auto; padding: 15px; border: 1px solid var(--line); border-radius: 15px; background: var(--paper); box-shadow: 0 15px 45px rgba(61,43,35,.15); animation: panel-in .2s ease both; }
 .history-header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
@@ -141,7 +143,9 @@ kbd { padding: 2px 4px; border: 1px solid var(--line); border-radius: 4px; backg
 
 .empty-msg { padding: 15px 0; color: var(--muted); font-size: 10px; text-align: center; }
 
-/* 6. CONVERTERS: units and currency */
+
+/* CONVERTERS*/
+
 .tool-intro { display: flex; align-items: center; gap: 12px; margin: 13px 0 21px; }
 .tool-icon { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; background: var(--pink-soft); color: var(--pink-deep); font-size: 21px; }
 .tool-intro h3 { margin: 0 0 3px; font: 700 16px var(--display-font); }.tool-intro p { margin: 0; color: var(--muted); font-size: 10px; }
@@ -161,7 +165,8 @@ kbd { padding: 2px 4px; border: 1px solid var(--line); border-radius: 4px; backg
 .refresh-button { padding: 6px 0; color: var(--pink-deep); font-size: 10px; font-weight: 600; }.refresh-button:hover { text-decoration: underline; }
 
 
-/* 7. SCRATCHPAD: toolbar and canvas */
+/* SCRATCHPAD */
+
 .whiteboard-card { display: flex; flex-direction: column; padding: 25px 25px 18px; }
 .board-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
 .board-heading h2 { font-size: 22px; }.heading-spark { color: var(--pink); font-size: 15px; vertical-align: 3px; }
@@ -181,17 +186,26 @@ kbd { padding: 2px 4px; border: 1px solid var(--line); border-radius: 4px; backg
 .board-footer { display: flex; justify-content: space-between; gap: 8px; margin-top: 13px; color: #b2a6a0; font: 7px var(--mono); letter-spacing: .8px; }.board-footer .status-dot { width: 6px; height: 6px; margin-right: 5px; }
 .site-footer { display: flex; justify-content: space-between; gap: 15px; padding: 22px 3px 0; color: #afa29b; font: 8px var(--mono); letter-spacing: .8px; }
 
-/* Toast: small feedback message */
+
+
+/*  small  message */
+
 .toast { position: fixed; z-index: 20; bottom: 22px; left: 50%; max-width: calc(100% - 32px); padding: 11px 16px; transform: translate(-50%, 15px); border: 1px solid rgba(255,255,255,.12); border-radius: 10px; background: #453b37; color: white; font-size: 11px; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; box-shadow: 0 8px 25px rgba(40,30,25,.18); }.toast.show { transform: translate(-50%,0); opacity: 1; }
 
 
-/* 8. DARK MODE */
+
+
+/* DARK MODE */
+
 body.dark {
   color-scheme: dark; --page:#211f21; --paper:#2c292b; --paper-2:#343033; --ink:#f0e9e7; --muted:#b0a3a1; --line:#494044; --pink:#d98ba3; --pink-deep:#e29ab0; --pink-soft:#49343e; --peach:#493b36; --sage:#344237; --shadow:0 22px 65px rgba(0,0,0,.22),0 2px 8px rgba(0,0,0,.12);
 }
 body.dark .panel { border-color:#40383c; } body.dark .display-screen { background:linear-gradient(145deg,#393033,#332e30); border-color:#4b3d42; } body.dark .current-op { color:#f4e9e8; } body.dark .tabs, body.dark .converter-box, body.dark .board-toolbar { background:#322e30; border-color:#494044; } body.dark .tab-btn.active { background:#413a3d; } body.dark .calc-key, body.dark .select-control, body.dark .input-group input { background:#383336; border-color:#4b4245; color:#f0e9e7; } body.dark .key-soft { background:#4a3c39; } body.dark .key-operator, body.dark .swap-button { background:#4a3540; } body.dark .display-label, body.dark .prev-op { color:#bca9a4; } body.dark .canvas-frame { background:#393436; border-color:#4a4143; } body.dark .canvas-paper { background-color:#fdfbf7; } body.dark .history-panel { background:#302b2e; border-color:#4b4245; } body.dark .history-item { border-color:#494044; } body.dark .history-result { color:#f0e9e7; } body.dark .currency-result { background:#403138; border-color:#5a414b; } body.dark .currency-output { color:#f3dce4; } body.dark .icon-button { border-color:#51474a; } body.dark .calculator-footer, body.dark .board-footer { border-color:#494044; }
 
-/* 9. RESPONSIVE */
+
+
+/* RESPONSIVE */
+
 @media (max-width: 900px) {
   .app-shell { width:min(760px,calc(100% - 36px)); padding-top:28px; }
   .workspace { grid-template-columns:1fr; }
@@ -215,7 +229,7 @@ body.dark .panel { border-color:#40383c; } body.dark .display-screen { backgroun
   .paper-label { font-size:7px; }
 }
 
-/* 10. SMOOTH ANIMATIONS (additions) */
+/* SMOOTH ANIMATIONS */
 
 body { transition: background-color .35s ease, color .35s ease; }
 
@@ -244,8 +258,9 @@ body { transition: background-color .35s ease, color .35s ease; }
 
 
 
-/* Respect users who prefer less motion */
+/* users less motion */
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior:auto !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
 }
+
